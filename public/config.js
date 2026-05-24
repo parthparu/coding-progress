@@ -1,0 +1,2 @@
+export const SUPABASE_URL = "https://pushavrafcyoyicqxnqt.supabase.co";
+export const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1c2hhdnJhZmN5b3lpY3F4bnF0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk2MTEzMzcsImV4cCI6MjA5NTE4NzMzN30.uiCljSCgBzv04bK6bEpsQWC5lJErFvgLa6YSh6CXAjA";

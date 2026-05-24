@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progress HQ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-theme="light">
+  <div class="auth-shell" id="auth-shell">
+    <section class="auth-panel auth-brand-panel">
+      <div class="brand-kicker">Progress HQ</div>
+      <h1 class="auth-title">A calm problem journal for real revision.</h1>
+      <p class="auth-copy">Track problems, approaches, and saved code in a cleaner system built for multiple users.</p>
+      <div class="auth-points">
+        <div class="auth-point"><strong>Separate pages</strong><span>New entry, entries, subjects, and revision each have one clear job.</span></div>
+        <div class="auth-point"><strong>Supabase-backed</strong><span>User accounts and journal data live in your database, not in one browser only.</span></div>
+        <div class="auth-point"><strong>Future-friendly</strong><span>You can deploy this publicly once you add your Supabase keys and run the schema.</span></div>
+      </div>
+    </section>
+
+    <section class="auth-panel auth-form-panel">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-auth-mode="login">Login</button>
+          <button class="auth-tab" data-auth-mode="signup">Sign up</button>
+        </div>
+        <div class="auth-form-copy">
+          <h2 id="auth-heading">Welcome back</h2>
+          <p id="auth-subheading">Sign in to your workspace.</p>
+        </div>
+        <div class="auth-fields">
+          <div>
+            <label for="auth-name">Name</label>
+            <input id="auth-name" type="text" placeholder="Your name">
+          </div>
+          <div>
+            <label for="auth-email">Email</label>
+            <input id="auth-email" type="email" placeholder="you@example.com">
+          </div>
+          <div>
+            <label for="auth-password">Password</label>
+            <input id="auth-password" type="password" placeholder="At least 8 characters">
+          </div>
+        </div>
+        <button id="auth-submit">Login</button>
+        <div class="status-box" id="auth-status">Add your Supabase keys in `public/config.js` first.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="shell app-shell hidden" id="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-kicker">Progress HQ</div>
+        <div class="brand-name" id="brand-name">Workspace</div>
+        <p class="brand-sub">A quieter system for tracking problems, thinking, and revision.</p>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-page="overview"><span class="nav-icon">◈</span>Overview</button>
+        <button class="nav-item" data-page="capture"><span class="nav-icon">◎</span>New Entry</button>
+        <button class="nav-item" data-page="journal"><span class="nav-icon">◫</span>Entries</button>
+        <button class="nav-item" data-page="subjects"><span class="nav-icon">◷</span>Subjects</button>
+        <button class="nav-item" data-page="revision"><span class="nav-icon">◱</span>Revision Vault</button>
+      </nav>
+
+      <div class="theme-switcher">
+        <div>
+          <div class="theme-label">Theme</div>
+          <div class="theme-copy" id="theme-copy">Warm light mode</div>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+          <span class="theme-toggle-track"><span class="theme-toggle-thumb"></span></span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="phase-pill"><span class="phase-dot"></span><span id="phase-label">Synced workspace</span></div>
+        <p class="sidebar-note" id="sidebar-note">Your problem history, subject progress, and revision vault sync to Supabase.</p>
+        <button class="secondary-button" id="sign-out-button" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="page active" id="page-overview">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">Your prep workspace.</h1>
+            <p class="page-sub">A lighter overview of your journal, revision, and fundamentals without piling everything onto one screen.</p>
+          </div>
+          <div class="date-chip" id="today-date"></div>
+        </header>
+
+        <div class="hero single-hero">
+          <section class="hero-panel">
+            <p class="hero-kicker">Problem-first workflow</p>
+            <h2 class="hero-title" id="hero-title">Log the problem, your approach, and the code worth revisiting.</h2>
+            <p class="hero-copy" id="hero-copy">This board focuses on what actually helps later: what you solved, how you thought, and the implementation you may want to review again.</p>
+            <div class="hero-metrics">
+              <div class="mini-stat">
+                <span class="mini-stat-label">Problems Logged</span>
+                <strong class="mini-stat-value" id="metric-problems-total">0</strong>
+                <span class="mini-stat-sub">journal entries saved</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Code Vault</span>
+                <strong class="mini-stat-value" id="metric-code-total">0</strong>
+                <span class="mini-stat-sub">entries with saved code</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Subject Avg</span>
+                <strong class="mini-stat-value" id="metric-subject-avg">0%</strong>
+                <span class="mini-stat-sub">manual confidence tracking</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="stats-row">
+          <article class="stat-card">
+            <span class="stat-label">Problems</span>
+            <strong class="stat-value green" id="overview-problems">0</strong>
+            <span class="stat-sub">total journal entries</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">With Code</span>
+            <strong class="stat-value amber" id="overview-code">0</strong>
+            <span class="stat-sub">saved for revision</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Subjects</span>
+            <strong class="stat-value" id="overview-subjects">0</strong>
+            <span class="stat-sub">active confidence sliders</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Current Streak</span>
+            <strong class="stat-value" id="daily-streak">0</strong>
+            <span class="stat-sub">consecutive tracked days</span>
+          </article>
+        </div>
+
+        <section class="card">
+          <div class="card-header-row">
+            <span class="card-title">Latest Problem</span>
+            <span class="card-note" id="account-state">Nothing logged yet.</span>
+          </div>
+          <div class="profile-card" id="profile-card">
+            <div class="empty">Start with a problem entry in the journal.</div>
+          </div>
+        </section>
+      </section>
+
+      <section class="page" id="page-capture">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">New Entry</h1>
+            <p class="page-sub">Just one job here: capture a problem clearly and move on.</p>
+          </div>
+        </header>
+
+        <div class="page-banner">
+          <div class="page-banner-copy">
+            <div class="page-banner-kicker">Fast logging</div>
+            <h2 class="page-banner-title">Keep the form light enough that you’ll actually fill it after solving a problem.</h2>
+            <p class="page-banner-text">You don’t need a giant workflow. Just record the problem, the pattern you used, the approach you took, and the code you may want to study later.</p>
+          </div>
+          <div class="banner-pills">
+            <span class="banner-pill banner-pill-green">Quick entry</span>
+            <span class="banner-pill">Approach notes</span>
+            <span class="banner-pill banner-pill-amber">Code archive</span>
+          </div>
+        </div>
+
+        <section class="card journal-form-card">
+          <div class="card-header-row">
+            <span class="card-title">Add Problem</span>
+            <span class="card-note">Clean enough to use every day</span>
+          </div>
+
+          <div class="journal-grid">
+            <div>
+              <label for="entry-date">Date</label>
+              <input id="entry-date" type="date">
+            </div>
+            <div>
+              <label for="entry-problem">Problem</label>
+              <input id="entry-problem" type="text" placeholder="e.g. Longest Substring Without Repeating Characters">
+            </div>
+            <div>
+              <label for="entry-topic">Topic / Pattern</label>
+              <input id="entry-topic" type="text" placeholder="e.g. Sliding Window">
+            </div>
+            <div>
+              <label for="entry-difficulty">Difficulty</label>
+              <select id="entry-difficulty">
+                <option>Easy</option>
+                <option selected>Medium</option>
+                <option>Hard</option>
+              </select>
+            </div>
+            <div>
+              <label for="entry-outcome">Outcome</label>
+              <select id="entry-outcome">
+                <option value="Solved" selected>Solved</option>
+                <option value="Revisit">Revisit</option>
+                <option value="Stuck">Stuck</option>
+              </select>
+            </div>
+            <div>
+              <label for="entry-subject-link">Related subject</label>
+              <select id="entry-subject-link">
+                <option value="">None</option>
+                <option>DSA</option>
+                <option>Operating Systems</option>
+                <option>DBMS</option>
+                <option>Computer Networks</option>
+                <option>OOP (Java)</option>
+                <option>System Design</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="section-stack">
+            <div>
+              <label for="entry-approach">Approach</label>
+              <textarea id="entry-approach" rows="5" placeholder="What was your approach? What clue led you there? What tradeoff or trick mattered?"></textarea>
+            </div>
+            <div>
+              <label for="entry-files">Reference Files</label>
+              <input id="entry-files" type="file" accept="image/*,application/pdf" multiple>
+              <div class="field-help">Up to 3 files. Images or PDFs only. Max 10 MB each.</div>
+              <div class="attachment-list" id="selected-files"></div>
+            </div>
+            <div>
+              <label for="entry-code">Code For Future Revision</label>
+              <textarea id="entry-code" class="code-area" rows="10" placeholder="Paste the code you want to revisit later..."></textarea>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label for="entry-note">Quick reflection</label>
+                <input id="entry-note" type="text" placeholder="One thing to remember next time">
+              </div>
+              <button id="save-entry">Save Entry</button>
+            </div>
+          </div>
+          <div class="status-box" id="entry-status">Signed in and ready.</div>
+        </section>
+      </section>
+
+      <section class="page" id="page-journal">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">Entries</h1>
+            <p class="page-sub">A simple chronological view of what you’ve logged, without the form crowding it.</p>
+          </div>
+        </header>
+
+        <section class="card">
+          <div class="card-header-row">
+            <span class="card-title">Recent Entries</span>
+            <span class="card-note" id="journal-count">No entries yet</span>
+          </div>
+          <div id="journal-list"></div>
+        </section>
+      </section>
+
+      <section class="page" id="page-subjects">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">Subjects</h1>
+            <p class="page-sub">Keep fundamentals separate from problem logging. This is your private preparation layer.</p>
+          </div>
+        </header>
+        <div class="page-banner subtle-banner">
+          <div class="page-banner-copy">
+            <div class="page-banner-kicker">Private prep layer</div>
+            <h2 class="page-banner-title">Turn vague confidence into something you can actually steer.</h2>
+            <p class="page-banner-text">These scores are yours, not scraped from anywhere. Use them to identify weak fundamentals before they become interview pain points.</p>
+          </div>
+        </div>
+        <div class="card" id="subjects-list"></div>
+      </section>
+
+      <section class="page" id="page-revision">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">Revision Vault</h1>
+            <p class="page-sub">A filtered view of entries where you saved code, so future revision is fast and focused.</p>
+          </div>
+        </header>
+
+        <div class="stats-row compact-stats">
+          <article class="stat-card">
+            <span class="stat-label">Saved Snippets</span>
+            <strong class="stat-value" id="vault-count">0</strong>
+            <span class="stat-sub">entries with code</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Current Streak</span>
+            <strong class="stat-value green" id="daily-streak-page">0</strong>
+            <span class="stat-sub">consecutive tracked days</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Latest Topic</span>
+            <strong class="stat-value stat-text" id="vault-latest-topic">-</strong>
+            <span class="stat-sub">most recent coded entry</span>
+          </article>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <span class="card-title">Code Vault</span>
+            <span class="card-note">Solutions you’ll want to reopen later</span>
+          </div>
+          <div id="vault-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
